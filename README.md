@@ -47,12 +47,23 @@ Two "phases" with the same mass: A ($k=1,\ \beta=0.1$) and B (softer, $k=0.5$, b
 * Leaving out $U_0=\langle V\rangle-\tfrac12 k_{eff}\langle x^2\rangle$ is a real and easy mistake, and it makes the transition disappear completely.
 * The full TDEP free energy captures both transitions. The lower one is within 3%; the upper one is too high by 0.2. With averages taken over the true ensemble, $U_0+F_{harm}$ is a Gibbs–Bogoliubov **lower bound** on the true free energy (checked in `tests/test_tdep.py`), and the bound loosens at high temperature. Thermodynamic integration from the effective harmonic model to the true potential would close the gap.
 
+#### Single-bond quadrature (no MD)
+
+![Phase free-energy differences from three per-phase estimates](figures/free_energy_bounds.png)
+
+| Per-phase free energy | Low crossing | High crossing |
+|---|---:|---:|
+| TDEP lower bound, exact ensemble | 0.180 | 1.265 |
+| Exact | 0.189 | 1.052 |
+| SCP upper bound, harmonic ensemble | 0.205 | 0.797 |
+
 ## Code
 
 ```
 minitdep/chain.py      anharmonic chain, forces, BAOAB Langevin and velocity-Verlet MD (batched over temperatures)
 minitdep/tdep.py       force-constant fitting, dispersion, exact 1D-integral references, SCP, TDEP free energy
-experiments/run_all.py everything above (~15 s on a laptop)
+experiments/free_energy_bounds.py   single-bond bounds and phase crossings
+experiments/run_all.py original MD experiments (~15 s on a laptop)
 tests/test_tdep.py     forces = -grad E, exact recovery of harmonic constants, limits, lower bound, MD fit
 ```
 
@@ -60,6 +71,7 @@ tests/test_tdep.py     forces = -grad E, exact recovery of harmonic constants, l
 pip install -r requirements.txt
 python -m pytest -q
 python experiments/run_all.py
+python experiments/free_energy_bounds.py
 ```
 
 ## Limitations and next steps

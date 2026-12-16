@@ -66,3 +66,12 @@ def tdep_free_energy_per_bond(chain, T, k_eff):
     """U0 + F_harm(k_eff), with U0 = <V(x)> - k_eff/2 <x^2> over the exact ensemble."""
     U0 = bond_moment(chain, T, chain.bond_energy) - 0.5 * k_eff * bond_moment(chain, T, lambda x: x**2)
     return U0 + harmonic_free_energy_per_bond(k_eff, T)
+
+
+def upper_free_energy_per_bond(chain, T, k0):
+    """Gibbs–Bogoliubov bound for a single bond with a harmonic trial spring."""
+    if T <= 0 or k0 <= 0:
+        raise ValueError("T and k0 must be positive")
+    s = T / k0
+    correction = 0.5 * (chain.k - k0) * s + 0.75 * chain.beta * s**2
+    return harmonic_free_energy_per_bond(k0, T) + correction

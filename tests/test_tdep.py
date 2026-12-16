@@ -2,7 +2,7 @@ import numpy as np
 
 from minitdep.chain import Chain
 from minitdep.tdep import (exact_free_energy_per_bond, exact_keff, fit_force_constants, harmonic_free_energy_per_bond,
-                           scp_keff, tdep_free_energy_per_bond)
+                           scp_keff, tdep_free_energy_per_bond, upper_free_energy_per_bond)
 
 
 def test_forces_are_minus_energy_gradient():
@@ -42,3 +42,15 @@ def test_md_temperature_and_fit():
     us, fs, u, v = c.langevin(np.array([0.5]), 40_000, 0.05, 1.0, rng, sample_every=20, burn=4000)
     k, _ = fit_force_constants(us[:, 0], fs[:, 0], shells=1)
     assert abs(k[0] - exact_keff(c, 0.5)) / exact_keff(c, 0.5) < 0.05
+
+
+def test_free_energy_bounds():
+    chain = Chain(k=1.0, beta=1.0)
+    for T in (0.2, 0.5, 1.0, 2.0):
+        lower = tdep_free_energy_per_bond(chain, T, exact_keff(chain, T))
+        exact = exact_free_energy_per_bond(chain, T)
+        k0 = scp_keff(chain, T)
+        upper = upper_free_energy_per_bond(chain, T, k0)
+        assert lower <= exact <= upper
+        for scale in (0.99, 1.01):
+            assert upper < upper_free_energy_per_bond(chain, T, scale * k0)
