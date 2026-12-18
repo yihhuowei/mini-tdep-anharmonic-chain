@@ -1,8 +1,8 @@
 import numpy as np
 
 from minitdep.chain import Chain
-from minitdep.tdep import (exact_free_energy_per_bond, exact_keff, fit_force_constants, harmonic_free_energy_per_bond,
-                           scp_keff, tdep_free_energy_per_bond, upper_free_energy_per_bond)
+from minitdep.tdep import (bond_moment, exact_free_energy_per_bond, exact_keff, fit_force_constants,
+                           harmonic_free_energy_per_bond, scp_keff, tdep_free_energy_per_bond, upper_free_energy_per_bond)
 
 
 def test_forces_are_minus_energy_gradient():
@@ -54,3 +54,12 @@ def test_free_energy_bounds():
         assert lower <= exact <= upper
         for scale in (0.99, 1.01):
             assert upper < upper_free_energy_per_bond(chain, T, scale * k0)
+
+
+def test_exact_keff_matches_quartic_force_projection():
+    chain = Chain(k=1.3, beta=0.8)
+    for T in (0.2, 0.5, 1.0, 2.0):
+        m2 = bond_moment(chain, T, lambda x: x**2)
+        m4 = bond_moment(chain, T, lambda x: x**4)
+        expected = chain.k + chain.beta * m4 / m2
+        assert np.isclose(exact_keff(chain, T), expected, rtol=1e-9, atol=0)

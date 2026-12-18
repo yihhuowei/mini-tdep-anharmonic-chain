@@ -28,6 +28,19 @@ Langevin MD (BAOAB, 64 atoms on a ring) at nine temperatures, $k=\beta=1$. Fitti
 * The self-consistent phonon (Hartree) approximation overestimates the stiffening by up to 10% at $T=2$. It assumes Gaussian bond fluctuations, but the real distribution has lighter tails than a Gaussian.
 * The fit quality $R^2$ drops from 0.993 to 0.857 as $T$ rises. That is the part of the forces no harmonic model can represent, and the quantity TDEP's third- and fourth-order terms are meant to capture.
 
+#### Nearest-neighbour fits on the same MD samples
+
+[Fit comparison](experiments/quartic_fit.py) with 900 configurations per temperature, seed 0 and $k=\beta=1$. The sequential fit fixes the harmonic coefficient before fitting the residual, and all scores use the full atomic forces.
+
+| $T$ | Fit | $k$ | $\beta$ | $R^2$ |
+|---|---|---:|---:|---:|
+| 0.5 | Harmonic only | 1.724846 | — | 0.924111 |
+| 0.5 | Joint | 1.000000 | 1.000000 | 1.000000 |
+| 0.5 | Sequential | 1.724846 | 0.317412 | 0.948199 |
+| 2.0 | Harmonic only | 2.743736 | — | 0.854673 |
+| 2.0 | Joint | 1.000000 | 1.000000 | 1.000000 |
+| 2.0 | Sequential | 2.743736 | 0.296264 | 0.897728 |
+
 ### 2. Phonons in the MD (centre)
 
 The spectral energy density of a microcanonical run at $T=1$ shows where the vibrational energy actually sits. Its peaks follow the TDEP dispersion $\omega(q)=2\sqrt{k_{eff}}\,|\sin(q/2)|$ with a **1.4%** mean relative error, against **32%** for the bare harmonic dispersion. At $T=0.1$ the errors are 0.5% and 9.8%.
@@ -72,6 +85,7 @@ pip install -r requirements.txt
 python -m pytest -q
 python experiments/run_all.py
 python experiments/free_energy_bounds.py
+python experiments/quartic_fit.py
 ```
 
 ## Limitations and next steps
