@@ -1,5 +1,7 @@
 # Mini-TDEP: temperature-dependent phonons and phase stability, from scratch
 
+> **AI-assisted self-study reproduction.** The first paragraph below describes my own work at Academia Sinica. The code, figures and the rest of this text were written mostly by AI coding assistants (Claude and Codex) as a learning exercise. It reproduces published results on a small scale and is not independent research.
+
 At Academia Sinica I used TDEP (temperature-dependent effective potentials) as a black box to compute pressure–temperature phase diagrams of IV–VI chalcogenides. This repository rebuilds the core idea on a system small enough that **every TDEP number can be checked against an exact answer**: a classical anharmonic chain with bond potential
 
 $$V(x)=\tfrac{k}{2}x^2+\tfrac{\beta}{4}x^4 .$$
